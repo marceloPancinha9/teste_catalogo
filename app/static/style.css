@@ -1,0 +1,212 @@
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  color: #234260;
+  background:
+    radial-gradient(circle at 15% 15%, #d9ebff 0%, #e8f2ff 28%, #eef4fb 45%),
+    linear-gradient(180deg, #e7eff9 0%, #edf3fb 100%);
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: 100vh;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  box-sizing: border-box;
+}
+
+.sidebar {
+  background: linear-gradient(180deg, #3ca5eb 0%, #2f8ed8 100%);
+  color: #eff8ff;
+  padding: 1.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 1.55rem;
+  box-shadow: 0 20px 40px rgba(35, 88, 142, 0.22);
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content {
+  padding: 0.5rem 0.5rem 1rem;
+}
+
+.main-content > header,
+.main-content > section,
+.main-content article {
+  border: 1px solid #dce8f4;
+  border-radius: 1.3rem;
+  box-shadow:
+    0 10px 30px rgba(50, 84, 126, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.main-content > header,
+.main-content > section,
+.main-content article {
+  background: #f7fbff !important;
+}
+
+.menu-btn {
+  width: 100%;
+  text-align: left;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 0.8rem;
+  padding: 0.68rem 0.8rem;
+  font-size: 0.9rem;
+  color: #edf7ff;
+  background: rgba(255, 255, 255, 0.12);
+  transition: all 0.2s ease;
+}
+
+.menu-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateX(2px);
+}
+
+.menu-btn.active {
+  background: #f3f9ff;
+  border-color: #f3f9ff;
+  color: #2b79bf;
+  font-weight: 600;
+}
+
+.main-content button {
+  border-radius: 0.75rem !important;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.main-content button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 16px rgba(52, 95, 143, 0.12);
+}
+
+.upload-dropzone {
+  min-width: 320px;
+  border: 2px dashed #9ec9ee;
+  border-radius: 0.9rem;
+  background: #f3f9ff;
+  padding: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.upload-input-column {
+  flex: 1;
+  min-width: 320px;
+}
+
+.upload-dropzone:hover,
+.upload-dropzone.drag-over {
+  border-color: #4f97dd;
+  background: #eaf5ff;
+}
+
+.upload-submit-btn {
+  height: 96px;
+  min-height: 96px;
+  align-self: flex-start;
+}
+
+.upload-submit-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+#step-2-panel.disabled {
+  opacity: 0.58;
+  pointer-events: none;
+}
+
+.main-content input,
+.main-content select,
+.main-content textarea {
+  border-radius: 0.72rem !important;
+  border-color: #d2e2f0 !important;
+  background: #ffffff !important;
+  color: #2a4865;
+  box-shadow: inset 0 1px 2px rgba(35, 66, 96, 0.06);
+}
+
+.main-content input:focus,
+.main-content select:focus,
+.main-content textarea:focus {
+  outline: none;
+  border-color: #66afe8 !important;
+  box-shadow:
+    0 0 0 3px rgba(102, 175, 232, 0.2),
+    inset 0 1px 1px rgba(35, 66, 96, 0.06);
+}
+
+.main-content table thead tr {
+  background: #ecf5ff;
+}
+
+.main-content table tbody tr:hover {
+  background: #f2f8ff;
+}
+
+#items-empty,
+#observability-empty {
+  background: #f5faff;
+  border-color: #cfe0f0 !important;
+}
+
+#catalog-list > li,
+#generated-list > li,
+#observability-runs > li {
+  background: #ffffff;
+  border: 1px solid #dbe8f3 !important;
+  border-radius: 0.9rem;
+}
+
+.sidebar h1 {
+  letter-spacing: 0.2px;
+}
+
+.sidebar p {
+  color: rgba(240, 248, 255, 0.82) !important;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 54, 88, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  backdrop-filter: blur(2px);
+}
+
+body.is-busy {
+  cursor: wait;
+}
+
+input[type="number"],
+input[type="text"],
+textarea {
+  width: 100%;
+}
+
+textarea {
+  min-height: 64px;
+  resize: vertical;
+}
+
+@media (max-width: 1024px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+    padding: 0.8rem;
+    gap: 0.8rem;
+  }
+
+  .sidebar {
+    border-right: none;
+    border-bottom: none;
+    border-radius: 1.1rem;
+  }
+}

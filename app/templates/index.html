@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>POC Catálogo Inteligente</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body class="bg-slate-100 text-slate-900">
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div>
+          <h1 class="text-lg font-semibold">Catálogo POC</h1>
+          <p class="mt-1 text-xs text-slate-500">Navegação</p>
+        </div>
+        <nav class="mt-6 space-y-2">
+          <button class="menu-btn active" data-screen="workflow-screen">Fluxo de Trabalho</button>
+          <button class="menu-btn" data-screen="catalogs-screen">Catálogos Enviados</button>
+          <button class="menu-btn" data-screen="observability-screen">Observabilidade</button>
+          <button class="menu-btn" data-screen="generated-screen">Catálogos Gerados</button>
+        </nav>
+      </aside>
+
+      <main class="main-content">
+        <header class="mb-6 rounded-2xl bg-white p-6 shadow-sm">
+          <h2 class="text-2xl font-semibold">POC - Gerador de Catálogo</h2>
+          <p class="mt-2 text-sm text-slate-500">
+            Fluxo em 2 passos: extrair dados e gerar novo catálogo.
+          </p>
+        </header>
+
+        <section id="workflow-screen" class="screen space-y-6">
+          <article class="rounded-2xl bg-white p-6 shadow-sm">
+            <h3 class="text-lg font-semibold">Selecionar catálogo e extrair informações</h3>
+            <p class="mt-2 text-sm text-slate-500">
+              Faça upload do PDF ou selecione um catálogo já enviado para continuar.
+            </p>
+            <form id="upload-form" class="mt-4 flex flex-wrap items-stretch gap-3">
+              <input type="file" id="pdf-file" accept="application/pdf" required class="hidden" />
+              <div class="upload-input-column">
+                <div id="upload-dropzone" class="upload-dropzone" role="button" tabindex="0">
+                  <p class="font-semibold">Arraste o PDF aqui</p>
+                  <p class="text-sm text-slate-500">ou clique para selecionar o arquivo</p>
+                  <p id="upload-file-name" class="mt-2 text-sm text-indigo-700"></p>
+                </div>
+                <span id="upload-feedback" class="mt-2 text-sm text-slate-500"></span>
+              </div>
+              <button
+                id="process-catalog-btn"
+                type="submit"
+                class="upload-submit-btn rounded-lg bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
+                disabled
+              >
+                Processar catálogo
+              </button>
+            </form>
+
+            <!-- <div class="mt-4 flex flex-wrap items-center gap-3">
+              <select id="workflow-catalog-select" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                <option value="">Selecione um catálogo enviado</option>
+              </select>
+              <button
+                id="workflow-load-btn"
+                class="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-100"
+                type="button"
+              >
+                Carregar itens
+              </button>
+            </div> -->
+          </article>
+
+          <article id="step-2-panel" class="rounded-2xl bg-white p-6 shadow-sm">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-semibold">Selecionar itens, ajustar valores e gerar PDF</h3>
+                <p class="text-sm text-slate-500">Novo preço é obrigatório para os itens selecionados.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  id="select-all-btn"
+                  class="step2-action rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100"
+                >
+                  Marcar todos
+                </button>
+                <button
+                  id="unselect-all-btn"
+                  class="step2-action rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100"
+                >
+                  Desmarcar todos
+                </button>
+                <button
+                  id="open-margin-modal-btn"
+                  class="step2-action rounded-lg bg-emerald-600 px-3 py-1.5 text-sm text-white hover:bg-emerald-700"
+                >
+                  Reajustar por margem
+                </button>
+                <button
+                  id="generate-btn"
+                  class="step2-action rounded-lg bg-indigo-600 px-3 py-1.5 text-sm text-white hover:bg-indigo-700"
+                >
+                  Gerar PDF
+                </button>
+              </div>
+            </div>
+            <div id="items-empty" class="rounded-lg border border-dashed border-slate-300 p-6 text-sm text-slate-500">
+              Carregue um catálogo no Passo 1 para visualizar os itens.
+            </div>
+            <div class="overflow-auto">
+              <table id="items-table" class="hidden min-w-full text-sm">
+                <thead>
+                  <tr class="border-b text-left text-slate-600">
+                    <th class="p-2">Sel.</th>
+                    <th class="p-2">Ref</th>
+                    <th class="p-2">Nome</th>
+                    <th class="p-2">Preço Fábrica</th>
+                    <th class="p-2">Novo Preço *</th>
+                    <th class="p-2">Descrição</th>
+                  </tr>
+                </thead>
+                <tbody id="items-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section id="catalogs-screen" class="screen hidden rounded-2xl bg-white p-6 shadow-sm">
+          <div class="mb-4 flex items-center justify-between">
+            <h3 class="text-lg font-semibold">Catálogos enviados</h3>
+            <button
+              id="refresh-catalogs-btn"
+              class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100"
+            >
+              Atualizar
+            </button>
+          </div>
+          <ul id="catalog-list" class="space-y-2"></ul>
+        </section>
+
+        <section id="observability-screen" class="screen hidden rounded-2xl bg-white p-6 shadow-sm">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-lg font-semibold">Observabilidade da extração</h3>
+            <div class="flex items-center gap-2">
+              <select id="observability-catalog-select" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                <option value="">Selecione um catálogo</option>
+              </select>
+              <button
+                id="refresh-observability-btn"
+                class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100"
+              >
+                Atualizar
+              </button>
+            </div>
+          </div>
+          <div id="observability-empty" class="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-500">
+            Selecione um catálogo para visualizar as métricas de extração.
+          </div>
+          <div id="observability-panel" class="hidden space-y-4">
+            <div class="grid gap-3 md:grid-cols-4">
+              <div class="rounded-lg border border-slate-200 p-3">
+                <p class="text-xs uppercase text-slate-500">Metodo</p>
+                <p id="obs-method" class="mt-1 font-semibold">-</p>
+              </div>
+              <div class="rounded-lg border border-slate-200 p-3">
+                <p class="text-xs uppercase text-slate-500">Template match</p>
+                <p id="obs-template-match" class="mt-1 font-semibold">-</p>
+              </div>
+              <div class="rounded-lg border border-slate-200 p-3">
+                <p class="text-xs uppercase text-slate-500">Qualidade</p>
+                <p id="obs-quality" class="mt-1 font-semibold">-</p>
+              </div>
+              <div class="rounded-lg border border-slate-200 p-3">
+                <p class="text-xs uppercase text-slate-500">IA utilizada</p>
+                <p id="obs-ai-used" class="mt-1 font-semibold">-</p>
+              </div>
+            </div>
+            <div>
+              <h4 class="mb-2 text-sm font-semibold text-slate-700">Histórico de execuções</h4>
+              <ul id="observability-runs" class="space-y-2"></ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="generated-screen" class="screen hidden rounded-2xl bg-white p-6 shadow-sm">
+          <div class="mb-4 flex items-center justify-between">
+            <h3 class="text-lg font-semibold">Catálogos gerados</h3>
+            <button
+              id="refresh-generated-btn"
+              class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100"
+            >
+              Atualizar
+            </button>
+          </div>
+          <ul id="generated-list" class="space-y-2"></ul>
+        </section>
+      </main>
+    </div>
+
+    <div id="margin-modal" class="modal-overlay hidden">
+      <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+        <h3 class="text-lg font-semibold">Reajustar valor por margem</h3>
+        <p class="mt-2 text-sm text-slate-500">
+          Informe a margem (%) para aplicar: preço final = preço original + margem.
+        </p>
+        <label class="mt-4 block text-sm font-medium text-slate-700">Margem (%)</label>
+        <input
+          id="margin-input"
+          type="number"
+          step="0.01"
+          value="20"
+          class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+        />
+        <label class="mt-3 flex items-center gap-2 text-sm text-slate-700">
+          <input type="checkbox" id="only-selected-input" checked />
+          Aplicar somente em itens selecionados
+        </label>
+        <div class="mt-5 flex justify-end gap-2">
+          <button
+            id="close-margin-modal-btn"
+            class="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-100"
+          >
+            Cancelar
+          </button>
+          <button
+            id="apply-margin-btn"
+            class="rounded-lg bg-emerald-600 px-3 py-2 text-sm text-white hover:bg-emerald-700"
+          >
+            Aplicar margem
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="generation-overlay" class="modal-overlay hidden">
+      <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+        <h3 class="text-lg font-semibold">Gerando novo catálogo...</h3>
+        <p id="generation-status-text" class="mt-2 text-sm text-slate-500">
+          Iniciando processamento...
+        </p>
+        <div class="mt-4 h-3 w-full rounded-full bg-slate-200">
+          <div
+            id="generation-progress-bar"
+            class="h-3 rounded-full bg-indigo-600 transition-all duration-300"
+            style="width: 0%"
+          ></div>
+        </div>
+        <p id="generation-progress-value" class="mt-2 text-right text-sm font-semibold text-slate-700">
+          0%
+        </p>
+      </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
